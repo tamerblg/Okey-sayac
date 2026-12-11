@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Okey Skor Sayacı</title>
+<style>
+  :root {
+    --bg: #071912;
+    --bg2: #0d2b1f;
+    --card: #113527;
+    --card-border: #1e523e;
+    --gold: #f5b942;
+    --gold-light: #ffd782;
+    --gold-dark: #c98f1d;
+    --text: #f3f7f4;
+    --muted: #98b5a7;
+    --danger: #e05252;
+    --danger-bg: rgba(224, 82, 82, 0.16);
+    --success: #34d399;
+    --success-bg: rgba(52, 211, 153, 0.16);
+    --rekor: #a78bfa;
+    --rekor-bg: rgba(167, 139, 250, 0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: radial-gradient(circle at top, #123b2b 0%, var(--bg) 78%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 14px;
+    overflow-x: hidden;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 24px;
+  }
+
+  .hidden { display: none !important; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes chipPop {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .anim-in { animation: fadeUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .header { text-align: center; padding: 4px 0; }
+  .header .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(245, 185, 66, 0.12);
+    border: 1px solid rgba(245, 185, 66, 0.3);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .header h1 { font-size: 1.65rem; color: var(--gold); letter-spacing: 0.5px; font-weight: 900; }
+  .header p { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 13px 16px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.09s ease, opacity 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    touch-action: manipulation;
+  }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    color: #1a1200;
+    width: 100%;
+    font-size: 1.04rem;
+    padding: 15px;
+    box-shadow: 0 6px 20px rgba(245, 185, 66, 0.25);
+  }
+
+  .btn-outline {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .mode-btn {
+    background: var(--bg2);
+    border: 2px solid var(--card-border);
+    border-radius: 16px;
+    padding: 15px 10px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+
+  .mode-btn.active {
+    border-color: var(--gold);
+    background: rgba(245, 185, 66, 0.14);
+  }
+
+  .mode-btn strong { display: block; font-size: 1.05rem; color: var(--gold); margin-bottom: 3px; }
+  .mode-btn span { font-size: 0.8rem; color: var(--muted); }
+
+  .input-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .input-group label { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+  .input-group input {
+    background: var(--bg2);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 0.98rem;
+    outline: none;
+    width: 100%;
+  }
+  .input-group input:focus { border-color: var(--gold); }
+
+  .team-box {
+    background: rgba(7, 25, 18, 0.45);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  /* Üst Bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .table-title-badge {
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 190px;
+  }
+
+  .round-badge {
+    font-weight: 900;
+    color: var(--gold);
+    font-size: 1.05rem;
+  }
+
+  .btn-top-finish {
+    background: rgba(224, 82, 82, 0.15);
+    border: 1px solid rgba(224, 82, 82, 0.45);
+    color: #ff9e9e;
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Takım / Oyuncu Panelleri */
+  .players-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .player-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 13px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .player-name {
+    text-align: center;
+    font-size: 1.06rem;
+    font-weight: 900;
+    color: var(--gold-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .members-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .member-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg2);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    gap: 4px;
+  }
+
+  .member-name {
+    font-weight: 700;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status-toggle {
+    border: none;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+
+  .status-acmadi {
+    background: var(--danger-bg);
+    color: #ff9999;
+    border: 1px solid rgba(224, 82, 82, 0.35);
+  }
+
+  .status-acti {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+  }
+
+  .score-box {
+    background: rgba(7, 25, 18, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 8px 4px;
+  }
+
+  .round-score {
+    text-align: center;
+    font-size: 2.55rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1.05;
+  }
+  .round-score.negative { color: var(--success); }
+  .round-score.positive { color: #ff8080; }
+
+  .score-sub {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    min-height: 22px;
+  }
+
+  .chip {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 7px;
+    animation: chipPop 0.18s ease;
+  }
+  .chip-ceza { background: var(--danger-bg); color: #ff9999; border: 1px solid rgba(224,82,82,0.35); }
+  .chip-rekor { background: var(--rekor-bg); color: #d8c8ff; border: 1px solid rgba(167,139,250,0.35); }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .btn-ceza { background: var(--danger-bg); color: #ff9e9e; border: 1px solid rgba(224, 82, 82, 0.4); padding: 10px 6px; font-size: 0.82rem; }
+  .btn-sil { background: rgba(255, 255, 255, 0.06); color: var(--muted); border: 1px solid var(--card-border); padding: 10px 6px; font-size: 0.82rem; }
+  .btn-rekor { background: var(--rekor-bg); color: #d6c5ff; border: 1px solid rgba(167, 139, 250, 0.4); padding: 10px 6px; font-size: 0.82rem; }
+  .btn-bitti { background: var(--success-bg); color: var(--success); border: 1px solid rgba(52, 211, 153, 0.45); padding: 10px 6px; font-size: 0.82rem; }
+
+  .center-round-end {
+    display: flex;
+    justify-content: center;
+    margin: 2px 0;
+  }
+
+  .btn-el-bitti {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    color: #1a1200;
+    padding: 13px 32px;
+    border-radius: 16px;
+    font-weight: 900;
+    font-size: 1rem;
+    box-shadow: 0 6px 18px rgba(245, 185, 66, 0.25);
+    min-width: 200px;
+  }
+
+  /* Geçmiş Tablosu (Toplamsız) */
+  .history-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px;
+  }
+
+  .history-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 8px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .result-table th, .result-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--card-border);
+    text-align: center;
+  }
+  .result-table th { color: var(--gold); font-weight: 800; }
+  .result-table tr:last-child td { border-bottom: none; }
+
+  /* Modallar */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 12, 8, 0.84);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 12px;
+  }
+  @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--gold-dark);
+    border-radius: 22px;
+    width: 100%;
+    max-width: 420px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    animation: fadeUp 0.18s ease;
+  }
+
+  .modal-title { font-size: 1.12rem; font-weight: 900; color: var(--gold); margin-bottom: 4px; text-align: center; }
+  .modal-desc { font-size: 0.84rem; color: var(--muted); text-align: center; margin-bottom: 12px; line-height: 1.4; }
+
+  .numpad-display {
+    background: var(--bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: right;
+    font-size: 1.9rem;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .quick-btn {
+    background: rgba(245, 185, 66, 0.14);
+    border: 1px solid rgba(245, 185, 66, 0.35);
+    color: var(--gold);
+    border-radius: 12px;
+    padding: 9px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+  .num-key {
+    background: var(--bg2);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 14px 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .num-key:active { background: #1a4d39; }
+
+  .choice-stack { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+  .choice-btn {
+    background: var(--bg2);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .choice-btn:hover { border-color: var(--gold); }
+
+  .winner-banner {
+    background: rgba(245, 185, 66, 0.15);
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .diff-pill {
+    display: inline-block;
+    margin-top: 8px;
+    background: var(--bg2);
+    border: 1px solid var(--card-border);
+    color: var(--gold-light);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .saved-item {
+    background: var(--bg2);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <span class="tag">101 &amp; Klasik Okey</span>
+    <h1>OKEY SKOR SAYACI</h1>
+    <p>Puan, Açtı/Açmadı, Rekor &amp; Bitiş Takibi</p>
+  </div>
+
+  <!-- 1. GİRİŞ EKRANI -->
+  <div id="screen-welcome" class="card anim-in" style="text-align:center; padding: 28px 18px;">
+    <p style="color:var(--muted); margin-bottom:20px; font-size:0.95rem; line-height:1.5;">
+      Yeni masa aç, takım ve oyuncuları belirle veya önceki kayıtlı masalarını incele.
+    </p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button id="btn-resume-active" class="btn btn-gold hidden" onclick="resumeActiveGame()">Yarım Kalan Masaya Devam Et</button>
+      <button class="btn btn-gold" onclick="goToSetup()">Yeni Masa Aç / Oyunu Başlat</button>
+      <button class="btn btn-outline" onclick="openRecordsScreen()">Önceki Masalar &amp; Kayıtlar</button>
+    </div>
+  </div>
+
+  <!-- 2. ÖNCEKİ MASALAR / KAYITLAR EKRANI -->
+  <div id="screen-records" class="card hidden anim-in">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h2 style="color:var(--gold); font-size:1.15rem;">Önceki Masalar &amp; Kayıtlar</h2>
+      <button class="btn btn-outline" style="padding:7px 12px; font-size:0.82rem;" onclick="showScreen('screen-welcome')">Geri</button>
+    </div>
+    <div id="records-list"></div>
+  </div>
+
+  <!-- 3. KURULUM EKRANI -->
+  <div id="screen-setup" class="card hidden anim-in">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="color:var(--gold); font-size:1.15rem;">Masa Kurulumu</h2>
+      <button class="btn btn-outline" style="padding:6px 11px; font-size:0.8rem;" onclick="showScreen('screen-welcome')">Geri</button>
+    </div>
+
+    <div class="input-group">
+      <label>Masa İsmi</label>
+      <input type="text" id="input-table-name" placeholder="Örn: Cuma Akşamı 101">
+    </div>
+
+    <div class="mode-grid">
+      <div id="mode-esli" class="mode-btn active" onclick="selectMode('esli')">
+        <strong>Eşli Oyun</strong>
+        <span>2 Takım &amp; 2'şer Üye</span>
+      </div>
+      <div id="mode-tekli" class="mode-btn" onclick="selectMode('tekli')">
+        <strong>Tekli Oyun</strong>
+        <span>4 Oyuncu Tek Başına</span>
+      </div>
+    </div>
+
+    <div id="names-container"></div>
+
+    <div class="input-group" style="margin-top:8px;">
+      <label>Kaç El Oynayacaksınız? (İsteğe Bağlı)</label>
+      <input type="number" id="input-total-rounds" inputmode="numeric" min="1" max="99" placeholder="Boş bırakılabilir">
+    </div>
+
+    <button class="btn btn-gold" style="margin-top:8px;" onclick="startGame()">Masayı Kur &amp; Başla</button>
+  </div>
+
+  <!-- 4. OYUN EKRANI -->
+  <div id="screen-game" class="hidden anim-in" style="display:flex; flex-direction:column; gap:12px;">
+    <div class="top-bar">
+      <div style="min-width:0;">
+        <span class="table-title-badge" id="active-table-title">Masa</span>
+        <div class="round-badge" id="round-indicator">1. El</div>
+      </div>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="showScreen('screen-welcome')">Menü</button>
+        <button class="btn-top-finish" onclick="openConfirmFinishGame()">Oyun Bitti</button>
+      </div>
+    </div>
+
+    <div id="players-board" class="players-grid"></div>
+
+    <div class="center-round-end">
+      <button class="btn btn-el-bitti" onclick="handleNeutralElBitti()">El Bitti</button>
+    </div>
+
+    <div class="history-card">
+      <div class="history-title">Skor Geçmişi</div>
+      <div id="live-history-container" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+
+  <!-- 5. SONUÇ EKRANI -->
+  <div id="screen-results" class="card hidden anim-in">
+    <div class="winner-banner">
+      <div style="font-size:0.82rem; color:var(--muted);">KAZANAN (EN DÜŞÜK PUAN)</div>
+      <div id="winner-name" style="font-size:1.5rem; font-weight:900; color:var(--gold); margin-top:4px;"></div>
+      <div id="score-diff-badge" class="diff-pill"></div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="result-table" id="results-table"></table>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+      <button class="btn btn-gold" onclick="playOneMoreRound()">Bir El Daha Oyna</button>
+      <button class="btn btn-outline" onclick="resetToHome()">Ana Menüye Dön</button>
+    </div>
+  </div>
+</div>
+
+<!-- SITE İÇİ ÖZEL NUMPAD MODALI -->
+<div id="modal-numpad" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-title" id="numpad-title">Puan Gir</div>
+    <div class="modal-desc" id="numpad-desc"></div>
+    <div class="numpad-display" id="numpad-val">0</div>
+
+    <div class="quick-row" id="numpad-quick">
+      <button class="quick-btn" onclick="setNumpadVal(101)">+101</button>
+      <button class="quick-btn" onclick="setNumpadVal(202)">+202</button>
+      <button class="quick-btn" onclick="setNumpadVal(404)">+404</button>
+    </div>
+
+    <div class="numpad-grid">
+      <button class="num-key" onclick="pressDigit('1')">1</button>
+      <button class="num-key" onclick="pressDigit('2')">2</button>
+      <button class="num-key" onclick="pressDigit('3')">3</button>
+      <button class="num-key" onclick="pressDigit('4')">4</button>
+      <button class="num-key" onclick="pressDigit('5')">5</button>
+      <button class="num-key" onclick="pressDigit('6')">6</button>
+      <button class="num-key" onclick="pressDigit('7')">7</button>
+      <button class="num-key" onclick="pressDigit('8')">8</button>
+      <button class="num-key" onclick="pressDigit('9')">9</button>
+      <button class="num-key" style="color:var(--danger);" onclick="clearNumpad()">C</button>
+      <button class="num-key" onclick="pressDigit('0')">0</button>
+      <button class="num-key" onclick="backspaceNumpad()">⌫</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button class="btn btn-outline" onclick="closeNumpad()">İptal</button>
+      <button class="btn btn-gold" style="padding:12px;" onclick="confirmNumpad()">Onayla</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEÇİM / ONAY MODALI -->
+<div id="modal-choice" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-title" id="choice-title">Seçim Yap</div>
+    <div class="modal-desc" id="choice-desc"></div>
+    <div class="choice-stack" id="choice-list"></div>
+    <button id="choice-cancel-btn" class="btn btn-outline" style="width:100%;" onclick="closeChoice()">Vazgeç</button>
+  </div>
+</div>
+
+<script>
+  // Safe storage wrapper with in-memory fallback for restricted iframes/webviews
+  const memStore = {};
+  function safeGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (err) {
+      return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+    }
+  }
+  function safeSet(key, val) {
+    memStore[key] = val;
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (err) {
+      // Fallback already stored in memStore
+    }
+  }
+  function safeRemove(key) {
+    delete memStore[key];
+    try {
+      window.localStorage.removeItem(key);
+    } catch (err) {
+      // Fallback already removed from memStore
+    }
+  }
+
+  const STORAGE_ACTIVE = 'okey_active_game_v3';
+  const STORAGE_HISTORY = 'okey_saved_tables_v3';
+
+  let state = {
+    id: null,
+    tableName: '',
+    date: '',
+    mode: 'esli',
+    participants: [], // { name, members: [{ name, opened }], currentEntries: [{ label, val, type }], history: [] }
+    currentRound: 1,
+    plannedRounds: null
+  };
+
+  let numpadBuffer = '';
+  let numpadCallback = null;
+  let roundFlow = null;
+
+  function saveActiveState() {
+    if (Array.isArray(state.participants) && state.participants.length > 0) {
+      safeSet(STORAGE_ACTIVE, JSON.stringify(state));
+    }
+  }
+
+  function loadActiveState() {
+    const raw = safeGet(STORAGE_ACTIVE);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.participants) && parsed.participants.length > 0) {
+        return parsed;
+      }
+      return null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function getSavedRecords() {
+    const raw = safeGet(STORAGE_HISTORY);
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveFinishedTableToRecords() {
+    try {
+      const records = getSavedRecords();
+      const totals = state.participants.map(p => ({
+        name: p.name,
+        total: p.history.reduce((a, b) => a + b, 0),
+        history: [...p.history]
+      }));
+      const sorted = [...totals].sort((a, b) => a.total - b.total);
+      const diff = sorted.length >= 2 ? (sorted[1].total - sorted[0].total) : 0;
+
+      const entry = {
+        id: state.id || Date.now(),
+        tableName: state.tableName,
+        date: state.date,
+        mode: state.mode,
+        totals,
+        winner: sorted[0].name,
+        diff
+      };
+
+      const existingIdx = records.findIndex(r => r.id === entry.id);
+      if (existingIdx >= 0) records[existingIdx] = entry;
+      else records.unshift(entry);
+
+      safeSet(STORAGE_HISTORY, JSON.stringify(records));
+    } catch (err) {
+      // Ignore storage serialization errors
+    }
+  }
+
+  function refreshWelcomeButton() {
+    const active = loadActiveState();
+    const btn = document.getElementById('btn-resume-active');
+    if (active) {
+      btn.classList.remove('hidden');
+      btn.textContent = `Yarım Kalan Masaya Devam Et (${active.tableName} • ${active.currentRound}. El)`;
+    } else {
+      btn.classList.add('hidden');
+    }
+  }
+
+  function showScreen(id) {
+    ['screen-welcome', 'screen-records', 'screen-setup', 'screen-game', 'screen-results'].forEach(s => {
+      document.getElementById(s).classList.add('hidden');
+    });
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.classList.remove('anim-in');
+    void el.offsetWidth;
+    el.classList.add('anim-in');
+    if (id === 'screen-welcome') refreshWelcomeButton();
+  }
+
+  function resumeActiveGame() {
+    const active = loadActiveState();
+    if (!active) return;
+    state = active;
+    renderBoard();
+    showScreen('screen-game');
+  }
+
+  function goToSetup() {
+    document.getElementById('input-table-name').value = '';
+    document.getElementById('input-total-rounds').value = '';
+    selectMode('esli');
+    showScreen('screen-setup');
+  }
+
+  function selectMode(mode) {
+    state.mode = mode;
+    document.getElementById('mode-esli').classList.toggle('active', mode === 'esli');
+    document.getElementById('mode-tekli').classList.toggle('active', mode === 'tekli');
+
+    const container = document.getElementById('names-container');
+    container.innerHTML = '';
+
+    if (mode === 'esli') {
+      container.innerHTML = `
+        <div class="team-box">
+          <div class="input-group">
+            <label>1. Takım İsmi</label>
+            <input type="text" id="p-name-0" placeholder="Örn: Bizim Takım">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="input-group" style="margin:0;">
+              <label>1. Takım Üyesi</label>
+              <input type="text" id="m-name-0-0" placeholder="Oyuncu 1">
+            </div>
+            <div class="input-group" style="margin:0;">
+              <label>2. Takım Üyesi</label>
+              <input type="text" id="m-name-0-1" placeholder="Oyuncu 2">
+            </div>
+          </div>
+        </div>
+        <div class="team-box">
+          <div class="input-group">
+            <label>2. Takım İsmi</label>
+            <input type="text" id="p-name-1" placeholder="Örn: Rakipler">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="input-group" style="margin:0;">
+              <label>1. Takım Üyesi</label>
+              <input type="text" id="m-name-1-0" placeholder="Oyuncu 3">
+            </div>
+            <div class="input-group" style="margin:0;">
+              <label>2. Takım Üyesi</label>
+              <input type="text" id="m-name-1-1" placeholder="Oyuncu 4">
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      for (let i = 0; i < 4; i++) {
+        container.innerHTML += `
+          <div class="input-group">
+            <label>${i + 1}. Oyuncu İsmi</label>
+            <input type="text" id="p-name-${i}" placeholder="${i + 1}. Oyuncu">
+          </div>
+        `;
+      }
+    }
+  }
+
+  function startGame() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const rawTable = document.getElementById('input-table-name').value.trim();
+
+    state.id = Date.now();
+    state.tableName = rawTable || `Masa (${dateStr})`;
+    state.date = dateStr;
+    state.participants = [];
+
+    if (state.mode === 'esli') {
+      for (let t = 0; t < 2; t++) {
+        const tName = document.getElementById(`p-name-${t}`).value.trim() || `${t + 1}. Takım`;
+        const m1 = document.getElementById(`m-name-${t}-0`).value.trim() || `Üye ${t * 2 + 1}`;
+        const m2 = document.getElementById(`m-name-${t}-1`).value.trim() || `Üye ${t * 2 + 2}`;
+        state.participants.push({
+          name: tName,
+          members: [
+            { name: m1, opened: false },
+            { name: m2, opened: false }
+          ],
+          currentEntries: [],
+          history: []
+        });
+      }
+    } else {
+      for (let i = 0; i < 4; i++) {
+        const pName = document.getElementById(`p-name-${i}`).value.trim() || `${i + 1}. Oyuncu`;
+        state.participants.push({
+          name: pName,
+          members: [{ name: pName, opened: false }],
+          currentEntries: [],
+          history: []
+        });
+      }
+    }
+
+    const rInput = parseInt(document.getElementById('input-total-rounds').value, 10);
+    state.plannedRounds = (!isNaN(rInput) && rInput > 0) ? rInput : null;
+    state.currentRound = 1;
+
+    saveActiveState();
+    renderBoard();
+    showScreen('screen-game');
+  }
+
+  function getCurrentRoundScore(p) {
+    return p.currentEntries.reduce((sum, item) => sum + item.val, 0);
+  }
+
+  function toggleMemberOpened(pIdx, mIdx) {
+    const member = state.participants[pIdx].members[mIdx];
+    member.opened = !member.opened;
+    saveActiveState();
+    renderBoard();
+  }
+
+  function renderBoard() {
+    document.getElementById('active-table-title').textContent = state.tableName;
+    const ind = document.getElementById('round-indicator');
+    ind.textContent = state.plannedRounds ? `${state.currentRound} / ${state.plannedRounds}. El` : `${state.currentRound}. El`;
+
+    const board = document.getElementById('players-board');
+    board.className = 'players-grid';
+    board.innerHTML = '';
+
+    state.participants.forEach((p, idx) => {
+      const score = getCurrentRoundScore(p);
+      const scoreClass = score < 0 ? 'negative' : (score > 0 ? 'positive' : '');
+
+      const membersHtml = p.members.map((m, mIdx) => {
+        const stClass = m.opened ? 'status-acti' : 'status-acmadi';
+        const stText = m.opened ? 'Açıldı' : 'Açmadı';
+        return `
+          <div class="member-row">
+            <span class="member-name">${m.name}</span>
+            <button class="status-toggle ${stClass}" onclick="toggleMemberOpened(${idx}, ${mIdx})">${stText}</button>
+          </div>
+        `;
+      }).join('');
+
+      const chipsHtml = p.currentEntries.map(e => {
+        const cls = e.type === 'rekor' ? 'chip-rekor' : 'chip-ceza';
+        const sign = e.val > 0 ? '+' : '';
+        return `<span class="chip ${cls}">${e.label} (${sign}${e.val})</span>`;
+      }).join('');
+
+      board.innerHTML += `
+        <div class="player-card">
+          <div>
+            <div class="player-name">${p.name}</div>
+            <div class="members-list">${membersHtml}</div>
+          </div>
+
+          <div class="score-box">
+            <div class="round-score ${scoreClass}">${score}</div>
+            <div class="score-sub">Bu El Puanı</div>
+          </div>
+
+          <div class="chips">${chipsHtml}</div>
+
+          <div class="action-grid">
+            <button class="btn btn-ceza" onclick="openPenaltyNumpad(${idx})">+ Ceza Gir</button>
+            <button class="btn btn-sil" onclick="openDeleteModal(${idx})">Ceza Sil</button>
+            <button class="btn btn-rekor" onclick="openRekorModal(${idx})">Rekor</button>
+            <button class="btn btn-bitti" onclick="openBittiModal(${idx})">Bitti</button>
+          </div>
+        </div>
+      `;
+    });
+
+    renderLiveHistory();
+  }
+
+  function renderLiveHistory() {
+    const container = document.getElementById('live-history-container');
+    const roundsCount = state.participants[0]?.history.length || 0;
+    if (roundsCount === 0) {
+      container.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:0.82rem; padding:6px;">Henüz tamamlanan el yok.</div>';
+      return;
+    }
+
+    let html = '<table class="result-table"><thead><tr><th>El</th>';
+    state.participants.forEach(p => { html += `<th>${p.name}</th>`; });
+    html += '</tr></thead><tbody>';
+
+    for (let r = 0; r < roundsCount; r++) {
+      html += `<tr><td><strong>${r + 1}. El</strong></td>`;
+      state.participants.forEach(p => {
+        html += `<td>${p.history[r]}</td>`;
+      });
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  /* CUSTOM IN-APP NUMPAD */
+  function openNumpad({ title, desc, showQuick, onConfirm }) {
+    numpadBuffer = '';
+    numpadCallback = onConfirm;
+    document.getElementById('numpad-title').textContent = title;
+    document.getElementById('numpad-desc').textContent = desc;
+    document.getElementById('numpad-val').textContent = '0';
+    document.getElementById('numpad-quick').style.display = showQuick ? 'grid' : 'none';
+    document.getElementById('modal-numpad').classList.remove('hidden');
+  }
+
+  function closeNumpad() { document.getElementById('modal-numpad').classList.add('hidden'); }
+  function pressDigit(d) {
+    if (numpadBuffer.length >= 4) return;
+    numpadBuffer = (numpadBuffer === '0') ? d : (numpadBuffer + d);
+    document.getElementById('numpad-val').textContent = numpadBuffer || '0';
+  }
+  function setNumpadVal(v) {
+    numpadBuffer = String(v);
+    document.getElementById('numpad-val').textContent = numpadBuffer;
+  }
+  function clearNumpad() { numpadBuffer = ''; document.getElementById('numpad-val').textContent = '0'; }
+  function backspaceNumpad() {
+    numpadBuffer = numpadBuffer.slice(0, -1);
+    document.getElementById('numpad-val').textContent = numpadBuffer || '0';
+  }
+  function confirmNumpad() {
+    const val = parseInt(numpadBuffer || '0', 10);
+    closeNumpad();
+    if (numpadCallback) numpadCallback(val);
+  }
+
+  /* PENALTY ADD & DELETE */
+  function openPenaltyNumpad(idx) {
+    openNumpad({
+      title: `${state.participants[idx].name} - Ceza Gir`,
+      desc: 'Eklenecek ceza puanını seçin veya yazın',
+      showQuick: true,
+      onConfirm: (val) => {
+        if (val > 0) {
+          state.participants[idx].currentEntries.push({ label: 'Ceza', val, type: 'ceza' });
+          saveActiveState();
+          renderBoard();
+        }
+      }
+    });
+  }
+
+  function openDeleteModal(idx) {
+    const entries = state.participants[idx].currentEntries;
+    if (entries.length === 0) return;
+    if (entries.length === 1) {
+      entries.pop();
+      saveActiveState();
+      renderBoard();
+      return;
+    }
+
+    const list = document.getElementById('choice-list');
+    list.innerHTML = '';
+    document.getElementById('choice-cancel-btn').textContent = 'Vazgeç';
+    document.getElementById('choice-title').textContent = `${state.participants[idx].name} - Ceza / İşlem Sil`;
+    document.getElementById('choice-desc').textContent = 'Silmek istediğiniz işlemi seçin';
+
+    entries.forEach((item, eIdx) => {
+      const sign = item.val > 0 ? '+' : '';
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span>${item.label}</span><strong style="color:var(--gold)">${sign}${item.val}</strong>`;
+      btn.onclick = () => {
+        state.participants[idx].currentEntries.splice(eIdx, 1);
+        closeChoice();
+        saveActiveState();
+        renderBoard();
+      };
+      list.appendChild(btn);
+    });
+    document.getElementById('modal-choice').classList.remove('hidden');
+  }
+
+  /* REKOR (-101 / -202) */
+  function openRekorModal(idx) {
+    const list = document.getElementById('choice-list');
+    list.innerHTML = '';
+    document.getElementById('choice-cancel-btn').textContent = 'Vazgeç';
+    document.getElementById('choice-title').textContent = `${state.participants[idx].name} - Rekor`;
+    document.getElementById('choice-desc').textContent = 'Rekor türünü seçin (Genel toplamdan düşülür)';
+
+    [
+      { label: 'Normal Rekor', val: -101 },
+      { label: 'Çift Rekor', val: -202 }
+    ].forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span>${opt.label}</span><strong style="color:var(--rekor)">${opt.val}</strong>`;
+      btn.onclick = () => {
+        state.participants[idx].currentEntries.push({ label: opt.label, val: opt.val, type: 'rekor' });
+        closeChoice();
+        saveActiveState();
+        renderBoard();
+      };
+      list.appendChild(btn);
+    });
+    document.getElementById('modal-choice').classList.remove('hidden');
+  }
+
+  /* BİTTİ SEÇENEKLERİ */
+  function openBittiModal(idx) {
+    const list = document.getElementById('choice-list');
+    list.innerHTML = '';
+    document.getElementById('choice-cancel-btn').textContent = 'Vazgeç';
+    document.getElementById('choice-title').textContent = `${state.participants[idx].name} - El Bitti`;
+    document.getElementById('choice-desc').textContent = 'Bitiş şeklini seçin';
+
+    [
+      { label: 'Normal Bitme', bonus: -100, type: 'normal' },
+      { label: 'Elden Bitme', bonus: -200, type: 'elden' },
+      { label: 'Okey ile Bitme', bonus: -200, type: 'okey' }
+    ].forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span>${opt.label}</span><strong style="color:var(--success)">${opt.bonus}</strong>`;
+      btn.onclick = () => {
+        closeChoice();
+        startFinishFlow({ winnerIdx: idx, winBonus: opt.bonus, winType: opt.type });
+      };
+      list.appendChild(btn);
+    });
+    document.getElementById('modal-choice').classList.remove('hidden');
+  }
+
+  /* ORTADAKİ "EL BİTTİ" BUTONU */
+  function handleNeutralElBitti() {
+    startFinishFlow({ winnerIdx: null, winBonus: 0, winType: 'neutral' });
+  }
+
+  function closeChoice() { document.getElementById('modal-choice').classList.add('hidden'); }
+
+  function startFinishFlow({ winnerIdx, winBonus, winType }) {
+    const openedQueue = [];
+    state.participants.forEach((p, pIdx) => {
+      if (pIdx === winnerIdx) return;
+      p.members.forEach((m, mIdx) => {
+        if (m.opened) {
+          openedQueue.push({ pIdx, mIdx, memberName: m.name, teamName: p.name });
+        }
+      });
+    });
+
+    roundFlow = {
+      winnerIdx,
+      winBonus,
+      winType,
+      openedQueue,
+      pos: 0,
+      remainingByTeam: {}
+    };
+
+    askNextOpenedMember();
+  }
+
+  function askNextOpenedMember() {
+    if (!roundFlow || roundFlow.pos >= roundFlow.openedQueue.length) {
+      commitRoundScores();
+      return;
+    }
+
+    const item = roundFlow.openedQueue[roundFlow.pos];
+    const titleLabel = state.mode === 'esli' ? `${item.memberName} (${item.teamName})` : item.memberName;
+
+    openNumpad({
+      title: `${titleLabel} - Kalan Taş`,
+      desc: 'Açıldığı için elinde kalan taş puanını girin',
+      showQuick: false,
+      onConfirm: (val) => {
+        roundFlow.remainingByTeam[item.pIdx] = (roundFlow.remainingByTeam[item.pIdx] || 0) + val;
+        roundFlow.pos++;
+        askNextOpenedMember();
+      }
+    });
+  }
+
+  function commitRoundScores() {
+    const { winnerIdx, winBonus, winType, remainingByTeam } = roundFlow;
+
+    // Check if anyone on opposing side(s) opened
+    const anyOpponentOpened = state.participants.some((p, idx) =>
+      idx !== winnerIdx && p.members.some(m => m.opened)
+    );
+
+    state.participants.forEach((p, pIdx) => {
+      const existingRoundPts = getCurrentRoundScore(p);
+
+      if (winnerIdx !== null && pIdx === winnerIdx) {
+        p.history.push(existingRoundPts + winBonus);
+      } else {
+        const unopenedCount = p.members.filter(m => !m.opened).length;
+        const unopenedPenalty = unopenedCount * 202;
+        const remainingPts = remainingByTeam[pIdx] || 0;
+
+        let finalRoundScore = 0;
+
+        if (winType === 'okey') {
+          // Okey ile bitmede karşı tarafın açıp açmadığı, o el yediği cezalar ve kalan taşlar dahil 2x
+          finalRoundScore = (existingRoundPts + unopenedPenalty + remainingPts) * 2;
+        } else if (winType === 'elden' && !anyOpponentOpened) {
+          // Kimse açmadan elden bitilirse karşı tarafın açmama cezaları + o el cezaları 2x (404 -> 808)
+          finalRoundScore = (existingRoundPts + unopenedPenalty) * 2;
+        } else {
+          finalRoundScore = existingRoundPts + unopenedPenalty + remainingPts;
+        }
+
+        p.history.push(finalRoundScore);
+      }
+
+      // Reset round counter and toggles to 0 / Açmadı for next round
+      p.currentEntries = [];
+      p.members.forEach(m => { m.opened = false; });
+    });
+
+    roundFlow = null;
+    saveActiveState();
+
+    if (state.plannedRounds && state.currentRound >= state.plannedRounds) {
+      finishWholeGame();
+    } else {
+      state.currentRound++;
+      saveActiveState();
+      renderBoard();
+    }
+  }
+
+  /* ÜST "OYUN BİTTİ" ONAY AKIŞI */
+  function openConfirmFinishGame() {
+    const list = document.getElementById('choice-list');
+    list.innerHTML = '';
+    document.getElementById('choice-cancel-btn').textContent = 'İptal';
+    document.getElementById('choice-title').textContent = 'Oyunu Bitir';
+    document.getElementById('choice-desc').textContent = 'Oyunu bitirmek istediğine emin misin? Tüm ellerin skorları toplanacak.';
+
+    const confirmBtn = document.createElement('button');
+    confirmBtn.className = 'btn btn-gold';
+    confirmBtn.textContent = 'Evet, Oyunu Bitir';
+    confirmBtn.onclick = () => {
+      closeChoice();
+      const hasUnfinished = state.participants.some(p => p.currentEntries.length > 0);
+      if (hasUnfinished || state.participants[0].history.length === 0) {
+        state.participants.forEach(p => {
+          p.history.push(getCurrentRoundScore(p));
+          p.currentEntries = [];
+          p.members.forEach(m => { m.opened = false; });
+        });
+      }
+      finishWholeGame();
+    };
+    list.appendChild(confirmBtn);
+    document.getElementById('modal-choice').classList.remove('hidden');
+  }
+
+  function finishWholeGame() {
+    saveFinishedTableToRecords();
+    safeRemove(STORAGE_ACTIVE);
+
+    const totals = state.participants.map(p => ({
+      name: p.name,
+      total: p.history.reduce((a, b) => a + b, 0),
+      history: p.history
+    }));
+
+    const sorted = [...totals].sort((a, b) => a.total - b.total);
+    const minScore = sorted[0].total;
+    const winners = totals.filter(t => t.total === minScore).map(t => t.name);
+    const diff = sorted.length >= 2 ? (sorted[1].total - sorted[0].total) : 0;
+
+    document.getElementById('winner-name').textContent = `${winners.join(' & ')} (${minScore} Puan)`;
+    document.getElementById('score-diff-badge').textContent = `Skor Farkı: ${diff} Puan`;
+
+    const roundsCount = totals[0].history.length;
+    let tableHtml = '<thead><tr><th>El</th>';
+    totals.forEach(t => { tableHtml += `<th>${t.name}</th>`; });
+    tableHtml += '</tr></thead><tbody>';
+
+    for (let r = 0; r < roundsCount; r++) {
+      tableHtml += `<tr><td><strong>${r + 1}. El</strong></td>`;
+      totals.forEach(t => { tableHtml += `<td>${t.history[r]}</td>`; });
+      tableHtml += '</tr>';
+    }
+
+    tableHtml += '<tr style="background:rgba(245,185,66,0.14); font-weight:900; color:var(--gold);"><td>TOPLAM</td>';
+    totals.forEach(t => { tableHtml += `<td>${t.total}</td>`; });
+    tableHtml += '</tr></tbody>';
+
+    document.getElementById('results-table').innerHTML = tableHtml;
+    showScreen('screen-results');
+  }
+
+  function playOneMoreRound() {
+    state.plannedRounds = null;
+    state.currentRound = state.participants[0].history.length + 1;
+    state.participants.forEach(p => {
+      p.currentEntries = [];
+      p.members.forEach(m => { m.opened = false; });
+    });
+    saveActiveState();
+    renderBoard();
+    showScreen('screen-game');
+  }
+
+  function resetToHome() {
+    state.participants = [];
+    showScreen('screen-welcome');
+  }
+
+  /* ÖNCEKİ MASALAR & KAYITLAR */
+  function openRecordsScreen() {
+    const records = getSavedRecords();
+    const container = document.getElementById('records-list');
+
+    if (records.length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px 0;">Henüz kayıtlı tamamlanmış masa bulunmuyor.</p>';
+      showScreen('screen-records');
+      return;
+    }
+
+    container.innerHTML = records.map(rec => {
+      const roundsCount = rec.totals[0]?.history?.length || 0;
+      let miniTable = '<table class="result-table" style="margin-top:8px; font-size:0.8rem;"><thead><tr><th>El</th>';
+      rec.totals.forEach(t => { miniTable += `<th>${t.name}</th>`; });
+      miniTable += '</tr></thead><tbody>';
+
+      for (let r = 0; r < roundsCount; r++) {
+        miniTable += `<tr><td>${r + 1}. El</td>`;
+        rec.totals.forEach(t => { miniTable += `<td>${t.history[r]}</td>`; });
+        miniTable += '</tr>';
+      }
+
+      miniTable += '<tr style="color:var(--gold); font-weight:800;"><td>Toplam</td>';
+      rec.totals.forEach(t => { miniTable += `<td>${t.total}</td>`; });
+      miniTable += '</tr></tbody></table>';
+
+      return `
+        <div class="saved-item">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <strong style="color:var(--gold); font-size:1rem;">${rec.tableName}</strong>
+              <div style="font-size:0.75rem; color:var(--muted);">${rec.date} • Kazanan: ${rec.winner}</div>
+            </div>
+            <span class="diff-pill" style="margin:0; font-size:0.74rem; flex-shrink:0;">Fark: ${rec.diff}</span>
+          </div>
+          ${miniTable}
+        </div>
+      `;
+    }).join('');
+
+    showScreen('screen-records');
+  }
+
+  refreshWelcomeButton();
+</script>
+</body>
+</html>
